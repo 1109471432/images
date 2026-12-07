@@ -5,11 +5,11 @@ COPY devtools /devtools
 
 RUN \
     apt-get update && \
-    apt-get install -y upx-ucl && \
+    (apt-get install -y upx-ucl || echo "upx-ucl not available, skipping compression") && \
     cd /devtools && \
     go test -race && \
     GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" && \
-    upx /devtools/devtools
+    (upx /devtools/devtools || true)
 
 FROM selenoid/dev_chrome:$VERSION
 
